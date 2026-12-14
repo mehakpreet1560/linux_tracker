@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux to DevOps Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEFE9;--ink:#15232B;--mute:#5B6B70;--line:#CFD6CF;--card:#F8FAF6;--acc:#2B45C9;--ok:#1F7A5A;--okbg:#DCEFE6;--add:#B7791F}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:end;padding-bottom:28px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+.goal{color:var(--mute);max-width:46ch;margin:12px 0 0}
+.big{font:800 clamp(4rem,10vw,7rem)/.9 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+.big small{font-size:.35em;color:var(--mute)}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.seg{height:14px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0 auto 0 0;background:var(--ok);transition:width .4s}
+.stats{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap;color:var(--mute);font-size:.92rem}
+.stats b{color:var(--ink);font-size:1.25rem;display:block;font-family:"Bricolage Grotesque",sans-serif}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:36px;margin-top:28px}
+nav{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:6px}
+.lv{background:none;border:1px solid transparent;border-left:4px solid var(--line);text-align:left;padding:10px 12px;border-radius:0 8px 8px 0}
+.lv:hover{background:var(--card)}
+.lv[aria-pressed=true]{background:var(--card);border-color:var(--line);border-left-color:var(--acc)}
+.lv strong{display:block;font-family:"Bricolage Grotesque",sans-serif}
+.lv span{font-size:.85rem;color:var(--mute)}
+.bar{height:5px;background:var(--line);margin-top:6px;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tools button,.tools label{font-size:.85rem;border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:6px}
+.tools input{display:none}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;margin-bottom:12px}
+.method{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--mute);margin-bottom:18px}
+.method span{border-left:3px solid var(--acc);padding-left:8px}
+.lvhead{margin:26px 0 12px}
+.lvhead h2{font-size:1.7rem}
+.lvhead p{margin:4px 0 0;color:var(--mute)}
+.topic{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px;border-radius:10px}
+.topic.full{background:var(--okbg);border-color:#9fd2bb}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.top h3{font-size:1.1rem}
+.add{font-size:.72rem;color:var(--add);border:1px solid var(--add);padding:0 6px;border-radius:99px;margin-left:8px;vertical-align:middle;font-family:"Instrument Sans"}
+.cnt{color:var(--mute);font-size:.85rem;white-space:nowrap}
+.det{color:var(--mute);font-size:.9rem;margin:4px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;padding:5px 11px;border-radius:99px;font-size:.85rem}
+.chip[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.drill{background:var(--ink);color:#EDF2EE;padding:18px 20px;border-radius:12px;margin-top:34px}
+.drill h2{font-size:1.4rem}
+.drill p{min-height:3.2em;margin:10px 0;max-width:70ch}
+.drill button{background:#EDF2EE;color:var(--ink);border:0;padding:8px 14px;border-radius:6px;font-weight:600}
+footer{margin-top:30px;color:var(--mute);font-size:.85rem}
+@media(max-width:820px){header,.layout{grid-template-columns:1fr}nav{position:static;flex-direction:row;overflow-x:auto}.lv{min-width:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.stg h4{margin:12px 0 4px;font-size:.9rem}.it{display:block;font-size:.9rem;padding:2px 0}summary{cursor:pointer;font-weight:600;margin-top:4px}details{margin-top:6px}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <h1>Linux to DevOps tracker</h1>
+  <p class="goal">Five levels, five stages per topic. Finish all 25 stage-checks in a level to be ready for Microsoft-grade DevOps interviews.</p>
+ </div>
+ <div>
+  <div class="big" id="pct">0<small>%</small></div>
+  <div class="segs" id="segs"></div>
+  <div class="stats" id="stats"></div>
+ </div>
+</header>
+
+<div class="layout">
+ <nav id="nav" aria-label="Levels"></nav>
+ <main>
+  <input type="search" id="q" placeholder="Search topics or commands (e.g. awk, cgroups, nginx)" aria-label="Search topics">
+  <div class="method" id="method"></div>
+  <div id="list"></div>
+  <section class="drill">
+   <h2>Interview drill</h2>
+   <p id="scn">Pick a scenario and answer it out loud, without notes. Then check yourself against the real server.</p>
+   <button id="draw">Draw a scenario</button>
+  </section>
+  <div class="tools">
+   <button id="exp">Export progress</button>
+   <label>Import progress<input type="file" id="imp" accept=".json"></label>
+   <button id="rst">Reset all</button>
+  </div>
+  <footer>Progress is saved in this browser. Export a backup before clearing site data.</footer>
+ </main>
+</div>
+</div>
+
+<script>
+const S=["Understand","Commands","Practice","Break & fix","Interview"];
+const SH=["What it is and why Linux needs it","Syntax, flags, reading the output","Run it yourself in Ubuntu","Break it in a test VM, then repair it","Explain it and solve scenarios, no notes"];
+/* "+" prefix = added by me, beyond your original list */
+const L=[
+{n:"Level 1",t:"Linux Fundamentals",g:"Confident beginner",c:[
+"Filesystem hierarchy and navigation|/etc /var /usr /proc /dev /home, pwd cd ls tree find, absolute vs relative paths",
+"File and directory management|touch mkdir cp mv rm, cat less head tail, wildcards, file, stat",
+"+Text processing and pipes|grep sed awk cut sort uniq wc tr, stdin/stdout/stderr, redirection, xargs",
+"Users and groups|useradd usermod passwd, /etc/passwd /etc/shadow /etc/group, id, su, sudo basics",
+"Permissions: chmod, chown, umask|rwx and octal, setuid, setgid, sticky bit, ACLs (getfacl/setfacl)",
+"Process management|ps top htop, kill, nice, jobs fg bg, PID/PPID, zombie and orphan processes",
+"Storage basics|df du lsblk blkid mount umount, inodes, filesystems (ext4, xfs)",
+"Basic networking|ip a, ip r, ping, ss, curl, wget, hostname, /etc/hosts, resolv.conf",
+"Services and logs|systemctl status/start/enable, journalctl, /var/log, dmesg",
+"+Editors and help|vim essentials, nano, man, --help, tldr, shell history, tab completion"]},
+{n:"Level 2",t:"Intermediate Linux Administration",g:"Manage a Linux server independently",c:[
+"Package management (apt, dpkg)|apt update/install/remove, dpkg -l/-i/-L, repositories, sources.list, pinning, apt-cache",
+"SSH and remote server management|ssh, scp, sftp, ~/.ssh/config, port forwarding, tmux, sshd_config",
+"Environment variables|export, env, PATH, ~/.bashrc vs ~/.profile, /etc/environment, login vs non-login shells",
+"Bash shell and shell scripting|variables, if/for/while, functions, exit codes, set -euo pipefail, arguments, trap",
+"Cron jobs and scheduling|crontab syntax, /etc/cron.d, at, systemd timers, cron logs and gotchas",
+"Disk partitions and mounting|fdisk/parted, mkfs, mount, /etc/fstab, UUIDs, swap, +LVM (pv/vg/lv)",
+"Symbolic and hard links|ln, ln -s, inode behaviour, dangling links, when to use each",
+"System boot process|UEFI/BIOS, GRUB, kernel, initramfs, systemd targets, rescue mode",
+"Systemd and service management|unit files, [Service] options, Restart=, enable/mask, journalctl -u, drop-ins",
+"+sudo and sudoers|visudo, /etc/sudoers.d, least privilege, NOPASSWD risks",
+"+Archiving and transfer|tar, gzip, zip, rsync, scp, checksums (sha256sum)"]},
+{n:"Level 3",t:"Advanced Linux",g:"Diagnose complex server problems",c:[
+"Linux kernel fundamentals|kernel vs user space, syscalls, modules (lsmod/modprobe), uname, sysctl, /proc and /sys",
+"Memory and CPU troubleshooting|free, vmstat, load average, swap, OOM killer, page cache, top/pidstat",
+"Networking troubleshooting|ip, ss, traceroute, mtr, tcpdump, nc, MTU, routing tables, ARP",
+"DNS, ports, sockets and firewalls|dig, nslookup, ss -tulpn, ufw, iptables, nftables, NAT, conntrack",
+"Log analysis|journalctl filters, grep/awk pipelines, logrotate, auth.log, syslog, finding the first error",
+"Performance monitoring|sar, iostat, iotop, htop, perf, the USE method, baselines",
+"Resource limits|ulimit, limits.conf, systemd limits, file descriptors, cgroup limits",
+"Filesystem troubleshooting|fsck, inode exhaustion, df vs du mismatch, read-only remount, lsof +L1, full disks",
+"Process signals and job control|SIGTERM SIGKILL SIGHUP SIGSTOP, trap, nohup, disown, screen/tmux, process groups",
+"+strace and lsof|tracing syscalls, open files, who holds a port or a deleted file",
+"+Disk I/O and latency|iowait, queue depth, fio basics, SSD vs HDD behaviour"]},
+{n:"Level 4",t:"Linux for Production DevOps",g:"Production-ready Linux administration",c:[
+"Nginx and reverse proxies|server blocks, proxy_pass, upstreams, headers, 502 vs 504, nginx -t, access/error logs",
+"SSH key authentication|ssh-keygen, authorized_keys, ed25519, agent forwarding, disabling passwords, bastion hosts",
+"Server hardening|sshd hardening, ufw, fail2ban, unattended-upgrades, auditd, CIS benchmarks, minimal packages",
+"Backup and recovery|rsync, restic/borg, snapshots, RPO and RTO, restore drills, offsite copies",
+"Bash automation|idempotent scripts, logging, locking, getopts, shellcheck, scheduled jobs with alerts",
+"Monitoring and alerting|node_exporter, Prometheus, Grafana, Alertmanager, golden signals, alert fatigue",
+"Troubleshooting application deployments|release checklists, rollbacks, health checks, reading app logs, config vs code bugs",
+"Linux users and permissions for production applications|service accounts, nologin, file ownership, systemd User=, secrets handling, least privilege",
+"+TLS and Let's Encrypt|certbot, cert chains, renewal automation, openssl s_client",
+"+Systemd hardening|ProtectSystem, NoNewPrivileges, PrivateTmp, resource controls, watchdogs",
+"+Git and release basics on servers|clone, deploy keys, tags, simple blue/green on one host"]},
+{n:"Level 5",t:"Linux in Cloud and DevOps",g:"Apply Linux in real DevOps environments",c:[
+"Linux on AWS EC2|instance types, AMIs, EBS, user-data, key pairs, SSM, instance metadata",
+"Cloud networking and security groups|VPC, subnets, route tables, NAT gateway, SG vs NACL, public vs private",
+"Docker and Linux namespaces|pid/net/mnt/uts/user namespaces, unshare, images and layers, Dockerfile, volumes",
+"Containers and cgroups|cgroup v2, CPU and memory limits, OOM in containers, docker stats, container networking",
+"CI/CD deployment on Linux|GitHub Actions, Jenkins, runners, SSH deploys, artifacts, rollbacks",
+"Infrastructure automation|Terraform, Ansible, cloud-init, idempotency, state and drift",
+"Production incident troubleshooting|triage, mitigate first, timeline, runbooks, blameless postmortems",
+"+Kubernetes essentials|pods, deployments, services, kubectl logs/describe/exec, node troubleshooting",
+"+IAM and cloud security|roles, least privilege, secrets managers, audit trails",
+"+Observability|logs, metrics, traces, CloudWatch, SLOs and error budgets",
+"+Load balancers and scaling|ALB/NLB, health checks, autoscaling, zero-downtime deploys"]}];
+
+const SC=["A server is slow and users are complaining. Walk me through your first five minutes.","Disk shows 100% full but du cannot find the large files. What is going on?","You can SSH in but a service on port 443 times out from outside. How do you find the cause?","A process was killed with no error in the app log. How do you check for the OOM killer?","Load average is 20 on a 4-core box but CPU is idle. What do you suspect?","Nginx returns 502 after a deploy. What do you check, in order?","You locked yourself out of SSH after editing sshd_config. How do you recover?","A cron job works in the shell but not from cron. Why?","Explain what happens, step by step, when you type ssh user@host.","How do containers differ from VMs at the kernel level?","A service fails to start after reboot but starts manually. Where do you look?","How would you safely rotate and ship logs for a busy app server?","Production deploy broke the site. How do you roll back and then write the postmortem?","Explain the difference between a hard link and a symlink, with a failure case for each."];
+
+const D={
+"0.0":["Everything is a file under one root /;Purpose of /etc /var /usr /proc /dev /home /tmp /opt /boot;/bin is a symlink to /usr/bin on modern Ubuntu;Absolute vs relative paths, dotfiles, ~ . ..","pwd, cd, cd -, ls -lahRt;tree -L 2;find -name -type -size -mtime -exec;which whereis type file stat realpath;Read ls -l column by column","Visit every top-level dir and note its purpose;Find files over 100MB and files changed in 24h;Find all .conf under /etc","Fill /tmp in a VM and see what breaks;Rename a home dir and recover;Write to /usr and /proc and explain the errors","Where do logs, config and binaries live?;/bin vs /usr/bin;Why do /proc files show size 0?;Find a file whose location you forgot"],
+"0.1":["Files vs directories vs inodes;Copy vs move vs link semantics;rm is permanent, no trash;Globbing is expanded by the shell","touch mkdir -p cp -r -a mv rm -rf rmdir;cat less head tail -f wc;Wildcards * ? [] {};ls -i stat diff cmp","Build a nested project tree with one mkdir -p;Bulk rename .txt to .bak with a loop;Tail a log live while another shell writes","Run rm with a bad glob in a test dir;Fix a file with weird characters in its name","cp vs mv on same vs different filesystem;How do you safely delete old files?;Why is rm -rf / dangerous?"],
+"0.2":["stdin stdout stderr and file descriptors;Pipes connect processes;Regex vs globbing","grep -rniE -v -C;sed s///g and -i;awk -F and print fields;cut sort uniq -c wc tr;> >> 2>&1 | tee xargs","Count unique IPs in an nginx log;Top 10 error lines;Replace a config value with sed","Break a pipeline with wrong quoting;Debug why stderr is not in your file","Explain 2>&1;grep vs awk vs sed;One-liner for top 5 requested URLs"],
+"0.3":["UID GID and root;/etc/passwd /etc/shadow /etc/group fields;Primary vs supplementary groups;System vs normal users","useradd -m -s, usermod -aG, userdel -r;passwd chage;id groups who w last;su - vs sudo -i;groupadd gpasswd","Create a user and a deploy group;Add a user to the sudo group;Lock and unlock an account","Delete a user while processes run;Fix a broken shell field in /etc/passwd;Recover from a wrong usermod -G","Why is -a needed with usermod -G?;What is in /etc/shadow?;su vs sudo"],
+"0.4":["r w x on files vs directories;Owner group other;Octal mode;setuid setgid sticky bit;umask defaults","chmod u+x 755 -R;chown user:group -R;umask 022 vs 077;getfacl setfacl;chattr +i","Make a shared team directory with setgid;Set sticky bit on a shared dir;Calculate default modes from umask","chmod -R 000 a test dir and fix it;Make a file undeletable with chattr and undo it","What does 4755 mean?;Why x on a directory?;How does umask 027 change defaults?;Why is /tmp 1777?"],
+"0.5":["Program vs process;PID PPID states R S D Z T;fork and exec;Foreground vs background;Zombie vs orphan","ps aux, ps -ef --forest;top htop sort keys;kill -15 -9 pkill killall;nice renice;jobs fg bg & nohup;pgrep pstree","Start sleep jobs and manage them;Reprioritize a CPU hog with renice;Find the parent of a process","Create a CPU hog and kill it;Create a zombie with a script;Kill a process that ignores SIGTERM","Zombie vs orphan;What is D state?;kill vs kill -9;What does load average mean?"],
+"0.6":["Block devices vs filesystems;Mount points;Inodes;ext4 vs xfs","df -hT, du -sh --max-depth=1;lsblk blkid;mount umount findmnt;lsof +D;df -i","Find the 5 biggest dirs under /var;Attach a loop device and mount it;Check inode usage","Fill a disk with a big file and recover;Exhaust inodes with tiny files;Unmount a busy filesystem and fix it","df vs du differences;What is an inode?;Disk full but space free: why?"],
+"0.7":["IP address, subnet, gateway, DNS;TCP vs UDP;Ports and sockets;Private ranges","ip a, ip r, ip link;ping traceroute;ss -tulpn;curl -I -v, wget;dig hostname;/etc/hosts resolv.conf netplan","Find your IP, gateway and DNS;Curl a site and read headers;List listening ports and owners","Remove the default route and restore it;Break DNS in resolv.conf and fix;Block a port and diagnose","What happens when you type a URL?;ping works but curl fails: why?;ss vs netstat"],
+"0.8":["What a service or daemon is;systemd as PID 1;Journal vs text logs;Log levels","systemctl status start stop restart enable disable;journalctl -u -f --since -p err;tail -f /var/log/syslog auth.log;dmesg -T","Install nginx and manage it;Read failed SSH logins in auth.log;Filter the journal by time window","Break a unit config and fix it from status/journal;Stop a service starting on boot","Where do you look first when a service is down?;journalctl vs /var/log"],
+"0.9":["Modes in vim;man sections;Why docs live locally","vim: i Esc :wq :q! /search dd yy p u;nano shortcuts;man -k, apropos, --help, tldr;history, !!, Ctrl+R","Edit a config using only vim;Look up a flag with man","Recover a vim swap file;Exit vim when stuck","How do you quit vim without saving?;How do you find a command when you only know what it does?"],
+"1.0":["Package vs repo vs dependency;apt vs dpkg;Signed repos and GPG","apt update upgrade install remove purge autoremove;apt search show policy;dpkg -l -L -S -i;apt-mark hold;add-apt-repository","Install and remove nginx cleanly;Find which package owns a file","Clear a dpkg lock error;Fix a broken dependency with apt -f install","update vs upgrade;remove vs purge;dpkg vs apt"],
+"1.1":["Client/server handshake;Host keys and known_hosts;Tunnelling","ssh user@host -p -i;scp, rsync -e ssh, sftp;~/.ssh/config Host blocks;ssh -L -R -D;tmux attach detach","SSH between two VMs;Set up a config alias;Forward a local port","Wrong key perms (600) and fix;Fix a host key changed warning","How does SSH authenticate?;Local vs remote forwarding"],
+"1.2":["Shell vs environment variables;Child process inheritance;Startup file order","env printenv export unset;echo $PATH;~/.bashrc ~/.profile /etc/environment;source;VAR=x cmd","Add a dir to PATH permanently;Pass a var to one command","Break PATH and recover with absolute paths;Find why a var is missing in cron","bashrc vs profile;Why do cron jobs miss your PATH?"],
+"1.3":["Shebang and exec bit;Exit codes;Quoting rules","$1 $@ $? variables;if [[ ]], for, while, case;functions;set -euo pipefail, trap;read, heredoc, $(cmd)","Backup script with timestamps;Disk usage alert script","Break a script with unquoted vars;Debug with bash -x","What does set -euo pipefail do?;$@ vs $*;Write a log-cleanup script"],
+"1.4":["The cron daemon;5 time fields;Environment differences","crontab -e -l -r;/etc/cron.d, cron.daily;at, atq;systemctl list-timers;grep CRON /var/log/syslog","Run a script every 5 minutes;Create a systemd timer","Make a job fail silently and debug;Fix a PATH issue in cron","Cron syntax for weekdays at 2am;Cron vs systemd timer"],
+"1.5":["MBR vs GPT;Partition vs filesystem vs mount;fstab fields;LVM layers","fdisk parted lsblk;mkfs.ext4 mount;blkid, /etc/fstab, mount -a;mkswap swapon;pvcreate vgcreate lvcreate lvextend resize2fs","Add a virtual disk and mount it;Extend an LVM volume","Bad fstab entry and boot rescue;Mount by UUID after device names change","Why UUID in fstab?;How do you grow a volume online?"],
+"1.6":["Inodes and directory entries;Hard vs soft links","ln file link;ln -s;readlink -f;ls -li;find -xtype l","Create both and delete the original","Fix a dangling symlink;Hard link across filesystems error","Hard vs symlink differences and limits"],
+"1.7":["UEFI/BIOS, GRUB, kernel, initramfs, systemd;Targets","systemctl get-default, isolate;dmesg, journalctl -b;systemd-analyze blame;update-grub, /etc/default/grub","Read the boot log;Boot into rescue target","Break GRUB config and recover;Reset a root password via GRUB","Walk through the boot process;What is initramfs?"],
+"1.8":["Unit types;Dependencies and ordering;Restart policies","Unit file [Unit] [Service] [Install];ExecStart= User= Restart= Environment=;daemon-reload, enable --now, mask;systemctl edit drop-ins;journalctl -u","Write a unit for a small app;Make it auto-restart","Break ExecStart path and debug;Fix a service stuck in a failed loop","After vs Requires;Why daemon-reload?"],
+"1.9":["Least privilege;sudoers syntax","visudo;/etc/sudoers.d files;user ALL=(ALL) NOPASSWD: /cmd;sudo -l -u","Allow a user to restart one service only","Break sudoers syntax and recover;Remove your own sudo and regain it","Why use visudo?;Risks of NOPASSWD ALL"],
+"1.10":["Archive vs compression;Incremental sync","tar -czf -xzf -tf;gzip bzip2 xz zip;rsync -avz --delete --dry-run;scp;sha256sum","Back up /etc and verify it;Sync a folder to a second VM","Corrupt an archive and detect it;Make the rsync trailing-slash mistake","rsync vs scp;What does the trailing slash do in rsync?"],
+"2.0":["Kernel space vs user space;Syscalls;Modules and drivers;/proc and /sys as kernel interfaces","uname -a;lsmod modprobe modinfo;sysctl -a, sysctl -w, /etc/sysctl.d;dmesg;cat /proc/cpuinfo meminfo","Tune a sysctl value persistently;Load and unload a module","Set a bad sysctl value and recover;Blacklist a module and see the effect","What does a syscall do?;How do you change kernel parameters permanently?"],
+"2.1":["Load average vs CPU usage;Page cache and free memory;Swap and swappiness;OOM killer scoring","free -h, vmstat 1, top, pidstat;ps --sort=-%mem;dmesg | grep -i oom;/proc/meminfo;swapon --show","Find the top memory and CPU hogs;Read vmstat columns","Trigger OOM with stress-ng in a VM;Fix a runaway process and add a limit","Load 20 on 4 cores with idle CPU: why?;Is low free memory a problem?;How do you confirm an OOM kill?"],
+"2.2":["OSI layers in practice;Routing and ARP;MTU and fragmentation","ip route, ip neigh;traceroute mtr;tcpdump -i -nn port host;nc -zv;ethtool","Capture HTTP traffic with tcpdump;Trace a path with mtr","Drop packets with iptables and detect;Set a wrong MTU and diagnose","Host unreachable: what do you check in order?;Where is the packet loss?"],
+"2.3":["DNS record types and resolution flow;Ports vs sockets;Stateful firewalls;NAT","dig +short +trace, nslookup;ss -tulpn, lsof -i;ufw allow deny status;iptables -L -n -v, nft list ruleset;systemd-resolve --status","Resolve a name via a specific DNS server;Open one port and block the rest","Lock yourself out with a firewall rule and recover;Break resolv.conf and fix","How does DNS resolve a name?;Why is the port closed vs filtered?;DNAT vs SNAT"],
+"2.4":["Log sources and formats;Rotation and retention;Finding the first error, not the last","journalctl -p err --since -u -k;grep awk sed pipelines;/var/log auth syslog kern;logrotate -d, /etc/logrotate.d;zgrep","Find failed SSH logins by IP;Build a 5xx per minute count from nginx logs","Fill disk with logs and fix rotation","How do you correlate logs across services?;How do you handle log growth?"],
+"2.5":["USE method (utilization, saturation, errors);Baselines;CPU, memory, disk, network metrics","htop, iostat -xz, sar -u -r -d, vmstat, perf top;iotop, nload, ss -s;dstat","Collect a baseline with sar;Find the bottleneck under stress-ng","Create CPU, I/O and memory pressure separately and identify each","Server is slow: first 5 minutes?;What does iowait mean?"],
+"2.6":["Soft vs hard limits;File descriptors;Per-user vs per-service limits","ulimit -a -n -u;/etc/security/limits.conf;LimitNOFILE in systemd;cat /proc/PID/limits;sysctl fs.file-max","Raise nofile for a service;Check limits of a running PID","Exhaust file descriptors and see Too many open files;Fork bomb in a limited VM","What causes Too many open files?;ulimit vs systemd limits"],
+"2.7":["Superblock, inodes, journaling;Why filesystems go read-only","fsck -n, e2fsck;df -i, du -x;lsof +L1;tune2fs -l, xfs_repair;mount -o remount","Find what fills a disk;Find deleted-but-open files","Exhaust inodes;Reproduce a read-only remount and fix;Run fsck on an unmounted volume","df shows full but du does not: why?;How do you recover a full root disk?"],
+"2.8":["Signals and default actions;Process groups and sessions;Foreground vs background jobs","kill -l, kill -TERM -HUP -KILL -STOP -CONT;trap in scripts;nohup disown setsid;fg bg jobs, Ctrl+Z;pkill -f","Make a script handle SIGTERM gracefully;Reload nginx with SIGHUP","Kill a parent and see orphans;Process ignoring SIGTERM","SIGTERM vs SIGKILL;What does SIGHUP do on daemons?"],
+"2.9":["What syscall tracing shows;Open files and sockets per process","strace -p -f -e trace=network,file -c;lsof -p, lsof -i :80, lsof -u;ltrace;/proc/PID/fd","Trace why a program cannot find a file;Find who holds port 8080","Trace a hung process;Find a deleted file still held open","How do you find which process uses a port?;How do you debug a silent failure?"],
+"2.10":["IOPS vs throughput vs latency;Queues and iowait","iostat -x await %util;iotop -o;fio basic read/write;blktrace intro;smartctl -a","Benchmark a disk with fio;Find the process doing most I/O","Saturate disk I/O and watch latency","Why can iowait be high with low disk use?"],
+"3.0":["Reverse vs forward proxy;Server and location blocks;Upstreams and load balancing;Static vs dynamic","server, location, proxy_pass, upstream;proxy_set_header Host X-Forwarded-For;nginx -t, nginx -s reload;/var/log/nginx access error;gzip, caching, rate limiting","Proxy to a Node or Flask app;Serve static files and redirect HTTP to HTTPS","Break syntax and use nginx -t;Cause 502 by stopping the app, 504 by sleeping it","502 vs 504 vs 499;How do you debug an nginx 502?;Why reload not restart?"],
+"3.1":["Public/private key auth;Agent and forwarding;Bastion host pattern","ssh-keygen -t ed25519;ssh-copy-id;authorized_keys perms 700/600;ssh-agent ssh-add, ProxyJump;sshd_config PasswordAuthentication no","Set up key-only login;Reach a private host via a bastion","Wrong perms on authorized_keys and fix;Lock out via config and recover from console","Why ed25519?;How do you rotate keys for a team?"],
+"3.2":["Attack surface;Defense in depth;CIS style baselines","sshd: PermitRootLogin no, AllowUsers;ufw default deny;fail2ban-client status;unattended-upgrades;auditd, lynis audit system","Harden a fresh VM end to end;Run lynis and fix findings","Brute force your own SSH and watch fail2ban ban it","First 10 things on a new server?;How do you detect compromise?"],
+"3.3":["RPO and RTO;3-2-1 rule;Full vs incremental;Backups you never restored do not exist","rsync -a --delete, restic/borg init backup restore;tar with excludes;mysqldump or pg_dump;cron plus alert on failure","Schedule a nightly backup;Restore to a fresh VM","Delete data and restore;Corrupt a backup and detect via check","How do you test backups?;Design backup for a database server"],
+"3.4":["Idempotency;Fail fast;Locking and logging","set -euo pipefail;getopts and usage;flock;shellcheck;logger and exit codes","Deploy script with rollback;Cleanup script with dry-run","Run a script twice and fix non-idempotence;Break with unquoted vars via shellcheck","Make a script safe to run twice;How do you prevent overlapping cron runs?"],
+"3.5":["Metrics vs logs;Golden signals;Alert on symptoms, not causes","node_exporter, Prometheus scrape config;PromQL rate() and avg;Grafana dashboards;Alertmanager routes;blackbox probes","Dashboard CPU, memory, disk;Alert when disk over 80%","Stop a service and verify the alert fires;Create alert noise and tune it","What are the 4 golden signals?;How do you avoid alert fatigue?"],
+"3.6":["Deploy pipeline stages;Config vs code vs infra failures","Health checks and curl -I;Compare releases (diff, git log);systemctl status, journalctl -u;Rollback steps;Check env vars and file perms","Deploy a sample app by hand;Roll back to the previous release","Ship a bad config and find it;App cannot read secrets: fix perms","App works locally but not on server: why?;Deploy failed: how do you triage?"],
+"3.7":["Service accounts;Least privilege;Secrets handling","useradd --system -s /usr/sbin/nologin;chown app:app, chmod 640;systemd User= Group=;EnvironmentFile with 600;umask and ACLs","Run an app as a non-root user;Store secrets in a 600 env file","App fails with permission denied: trace and fix;Fix an app writing to a root-owned dir","Why not run apps as root?;Where do you keep secrets?"],
+"3.8":["Public key infrastructure basics;Certificate chain;Renewal","certbot --nginx, certbot renew --dry-run;openssl s_client -connect, x509 -text;Redirect HTTP to HTTPS;Check expiry","Issue a certificate;Set up auto-renewal","Let a cert expire in test and fix;Serve an incomplete chain and detect","How does TLS handshake work?;What does a cert chain error mean?"],
+"3.9":["Sandboxing services;Capability reduction","ProtectSystem=strict;NoNewPrivileges=yes;PrivateTmp=yes;ReadWritePaths;systemd-analyze security","Score a service and improve it","Over-restrict and debug a failure","What does ProtectSystem do?"],
+"3.10":["Git as deploy history;Deploy keys vs personal keys;Tags and rollbacks","git clone pull fetch checkout tag;git log --oneline, git diff;deploy key setup;simple symlink releases","Deploy by git pull with a symlinked release","Roll back to a tag;Fix a dirty working tree conflict","How do you do a simple blue/green on one host?"],
+"4.0":["Instances, AMIs, EBS;Metadata service;Pricing basics","Launch Ubuntu EC2, SSH in;aws ec2 describe-instances;user-data scripts;IMDS curl 169.254.169.254;EBS attach, mkfs, mount","Launch and configure a web server;Attach and mount an EBS volume","Lose a key pair and recover access;Stop instance and watch public IP change","Instance store vs EBS;Stop vs terminate"],
+"4.1":["VPC, subnets, route tables;IGW vs NAT gateway;Security groups vs NACLs","CIDR planning;SG rules (stateful);NACL (stateless);VPC flow logs;ping and nc to test","Build a VPC with public and private subnets;Reach a private host via bastion","Remove a route and diagnose;Misconfigure an SG and debug connection timeout","SG vs NACL;Why can a private instance not reach the internet?"],
+"4.2":["Namespaces: pid, net, mnt, uts, user, ipc;Image layers;Container is just a process","unshare --pid --fork --mount-proc;docker run, exec, logs, inspect, ps;Dockerfile build;volumes, networks;docker history","Run a process in its own namespace by hand;Containerize a small app","Break a Dockerfile and read build errors;Container exits immediately: debug","How is a container different from a VM?;What does a namespace isolate?"],
+"4.3":["cgroup v2 hierarchy;CPU shares vs quotas;Memory limits","docker run --memory --cpus;/sys/fs/cgroup files;docker stats;systemd-cgtop;cgroup memory.max","Limit a container and verify in /sys/fs/cgroup","Hit memory limit and see OOM kill;Throttle CPU and measure","What happens when a container exceeds its memory limit?;cgroups vs namespaces"],
+"4.4":["Pipeline stages;Runners;Artifacts and secrets","GitHub Actions workflow YAML;Jenkinsfile basics;SSH deploy step;Environment secrets;Rollback job","Build, test and deploy a sample app automatically","Fail a pipeline on purpose and debug logs;Leak-proof a secret","How do you do zero-downtime deployment?;How do you roll back in CI/CD?"],
+"4.5":["Declarative vs imperative;State and drift;Idempotency","terraform init plan apply destroy;Ansible playbooks, inventory, handlers;cloud-init;terraform state;ansible-vault","Provision an EC2 with Terraform;Configure nginx with Ansible","Change infra manually and detect drift;Corrupt state and recover","Terraform vs Ansible;What is drift?"],
+"4.6":["Incident roles and severity;Mitigate first, root cause later;Blameless postmortems","Runbook structure;Timeline from logs;Triage checklist: CPU, mem, disk, net, logs;Status communication","Write a runbook for a down service;Write a sample postmortem","Run a chaos drill: kill a service, fill disk, block port","Walk through the last incident you handled;How do you prioritize during an outage?"],
+"4.7":["Pods, deployments, services;Control plane vs nodes","kubectl get describe logs exec;kubectl rollout status undo;kubectl top;crictl, kubelet logs;port-forward","Deploy an app on kind or minikube;Scale and roll out","CrashLoopBackOff: debug;ImagePullBackOff: fix;Break a probe","Pod stuck in Pending: why?;Explain CrashLoopBackOff"],
+"4.8":["Users, roles, policies;Least privilege;Instance profiles","IAM policy JSON basics;aws sts get-caller-identity;Assume role;Secrets Manager and SSM Parameter Store;CloudTrail","Give an EC2 read-only S3 via a role","Hit AccessDenied and debug the policy","Role vs user;How do instances get credentials without keys?"],
+"4.9":["Logs, metrics, traces;SLI, SLO, error budget","CloudWatch logs and alarms;Prometheus and Grafana;Structured logs (JSON);Trace IDs","Create an alarm and dashboard","Silence a metric and notice the gap","Define SLOs for a web API"],
+"4.10":["L4 vs L7 balancing;Health checks;Autoscaling","ALB target groups and health checks;nginx upstream;Autoscaling policies;Connection draining","Put two instances behind an ALB","Fail a health check and watch traffic shift","How do you do zero-downtime deploys behind a load balancer?"]
+};
+const open=new Set();
+const isDone=(l,t,s)=>{const x=D[l+"."+t];return x?x[s].split(";").every((_,i)=>done[key(l,t,s)+"."+i]):!!done[key(l,t,s)]};
+function syl(l,t){const x=D[l+"."+t],id=l+"."+t;let tot=0,dn=0;const g=x.map((str,s)=>`<div class="stg"><h4>${S[s]}</h4>${str.split(";").map((it,i)=>{const k=key(l,t,s)+"."+i;tot++;if(done[k])dn++;return `<label class="it"><input type="checkbox" data-i="${k}" ${done[k]?"checked":""}> ${it}</label>`}).join("")}</div>`).join("");return `<details data-o="${id}" ${open.has(id)?"open":""}><summary>Syllabus: ${dn}/${tot} items</summary>${g}</details>`}
+let mem={};
+const store={get(){try{return JSON.parse(localStorage.getItem("linux-tracker")||"{}")}catch(e){return mem}},set(v){mem=v;try{localStorage.setItem("linux-tracker",JSON.stringify(v))}catch(e){}}};
+let done=store.get(), sel="all", term="";
+const $=id=>document.getElementById(id);
+const key=(l,t,s)=>l+"."+t+"."+s;
+const today=()=>new Date().toISOString().slice(0,10);
+const lvCount=l=>L[l].c.length*5;
+const lvDone=l=>{let n=0;L[l].c.forEach((_,t)=>S.forEach((_,s)=>{if(isDone(l,t,s))n++}));return n};
+
+function toggle(l,t,s){const k=key(l,t,s);if(done[k])delete done[k];else done[k]=today();store.set(done);render()}
+
+function stats(){
+ let total=0,got=0,full=0;
+ L.forEach((lv,l)=>{total+=lvCount(l);got+=lvDone(l);lv.c.forEach((_,t)=>{if(S.every((_,s)=>isDone(l,t,s)))full++})});
+ const days=[...new Set(Object.values(done))].sort();
+ let streak=0,d=new Date();
+ const set=new Set(days);
+ if(!set.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
+ while(set.has(d.toISOString().slice(0,10))){streak++;d.setDate(d.getDate()-1)}
+ const topics=L.reduce((a,x)=>a+x.c.length,0);
+ $("pct").innerHTML=Math.round(got/total*100)+"<small>%</small>";
+ $("segs").innerHTML=L.map((_,l)=>`<div class="seg" title="${L[l].n}"><i style="width:${lvDone(l)/lvCount(l)*100}%"></i></div>`).join("");
+ $("stats").innerHTML=`<div><b>${full}/${topics}</b>topics mastered</div><div><b>${got}/${total}</b>stage checks</div><div><b>${streak}</b>day streak</div><div><b>${days.length}</b>days studied</div>`;
+}
+
+function render(){
+ stats();
+ $("nav").innerHTML=[`<button class="lv" aria-pressed="${sel==="all"}" data-l="all"><strong>All levels</strong><span>Full roadmap</span></button>`]
+  .concat(L.map((lv,l)=>`<button class="lv" aria-pressed="${sel===l}" data-l="${l}"><strong>${lv.n}: ${lv.t}</strong><span>${lv.g}</span><div class="bar"><i style="width:${lvDone(l)/lvCount(l)*100}%"></i></div></button>`)).join("");
+ $("method").innerHTML=S.map((s,i)=>`<span><b>${s}</b>: ${SH[i]}</span>`).join("");
+ let h="";
+ L.forEach((lv,l)=>{
+  if(sel!=="all"&&sel!==l)return;
+  let rows="";
+  lv.c.forEach((raw,t)=>{
+   const add=raw[0]==="+",[name,det]=(add?raw.slice(1):raw).split("|");
+   if(term&&!(name+" "+det).toLowerCase().includes(term))return;
+   const n=S.filter((_,s)=>isDone(l,t,s)).length;
+   rows+=`<article class="topic ${n===5?"full":""}"><div class="top"><h3>${name}${add?'<span class="add" title="Added beyond your original list">added</span>':""}</h3><span class="cnt">${n}/5</span></div><p class="det">${det}</p>${D[l+"."+t]?syl(l,t):`<div class="chips">${S.map((s,i)=>`<button class="chip" title="${SH[i]}" aria-pressed="${!!done[key(l,t,i)]}" data-k="${l}.${t}.${i}">${s}</button>`).join("")}</div>`}</article>`;
+  });
+  if(rows)h+=`<div class="lvhead"><h2>${lv.n}: ${lv.t}</h2><p>Target: ${lv.g}</p></div>`+rows;
+ });
+ $("list").innerHTML=h||"<p>No topics match. Try a shorter search.</p>";
+}
+
+$("nav").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;sel=b.dataset.l==="all"?"all":+b.dataset.l;render()};
+$("list").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const[a,t,s]=b.dataset.k.split(".").map(Number);toggle(a,t,s)};
+$("list").onchange=e=>{const i=e.target.dataset.i;if(!i)return;if(e.target.checked)done[i]=today();else delete done[i];store.set(done);render()};
+$("list").addEventListener("toggle",e=>{const id=e.target.dataset&&e.target.dataset.o;if(id)e.target.open?open.add(id):open.delete(id)},true);
+$("q").oninput=e=>{term=e.target.value.trim().toLowerCase();render()};
+$("draw").onclick=()=>{$("scn").textContent=SC[Math.floor(Math.random()*SC.length)]};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(done)],{type:"application/json"}));a.download="linux-progress-"+today()+".json";a.click()};
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{done=JSON.parse(t);store.set(done);render()}catch(x){alert("That file is not a valid progress export.")}})};
+$("rst").onclick=()=>{if(confirm("Erase all progress? Export a backup first if unsure.")){done={};store.set(done);render()}};
+render();
+</script>
+</body>
+</html>
